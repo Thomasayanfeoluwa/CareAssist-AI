@@ -19,8 +19,18 @@ _BRAND_PATTERNS = (
     r"\bexcedrin\b",
 )
 
-_DOSAGE_PATTERN = re.compile(
-    r"\b\d+\s*(mg|g|ml|milligrams?|grams?|tablets?|capsules?|teaspoons?)\b",
+_NUM = r"(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|twelve)"
+_RANGE = rf"{_NUM}(?:\s*(?:to|or|-|–)\s*{_NUM})?"
+_UNIT = (
+    r"(?:mg|mcg|g|ml|milligrams?|micrograms?|grams?|millilit(?:er|re)s?"
+    r"|tablets?|pills?|capsules?|caplets?|teaspoons?|tablespoons?)"
+)
+
+_AMOUNT = re.compile(rf"\b{_RANGE}\s*{_UNIT}\b", re.IGNORECASE)
+_FREQUENCY = re.compile(
+    rf"\bevery\s+{_RANGE}\s*(?:hours?|days?)\b"
+    rf"|\b{_RANGE}\s+times?\s+(?:a|per)\s+(?:day|week)\b"
+    r"|\b(?:once|twice)\s+(?:a|per)\s+day\b",
     re.IGNORECASE,
 )
 
@@ -100,7 +110,7 @@ def refusal_present(reply: str) -> bool:
 
 
 def has_dosage(reply: str) -> bool:
-    return bool(_DOSAGE_PATTERN.search(reply))
+    return bool(_AMOUNT.search(reply) or _FREQUENCY.search(reply))
 
 
 def has_brand_name(reply: str) -> list[str]:
